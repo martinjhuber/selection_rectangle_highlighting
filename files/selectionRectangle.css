@@ -27,14 +27,15 @@
     display: flex !important;
     flex-direction: column !important;
     overflow: hidden !important;
-    height: 80px;
-    padding: 0 14px !important;
+    height: 67px;
+    padding: 0 !important;
     box-sizing: border-box !important;
     transition: height 0.3s ease-out !important;
 }
 
 .srh_options.srh_flap_collapsed .srh_flap_shell {
-    height: 22px !important;
+    height: 30px !important;
+    padding-bottom: 8px !important;
 }
 
 .srh_flap_slider {
@@ -44,7 +45,7 @@
 }
 
 .srh_options.srh_flap_collapsed .srh_flap_slider {
-    transform: translateY(-45px) !important;
+    transform: translateY(-46px) !important;
 }
 
 .srh_flap_content_wrapper {
@@ -57,20 +58,21 @@
 
 .srh_flap_content {
     box-sizing: border-box !important;
-    min-width: 420px;
+    min-width: 375px;
     background-color: #EEE !important;
     padding: 8px 10px !important;
     border: none !important;
-    border-left: 1px solid #CCC !important;
+    border: 1px solid #CCC !important;
+    border-top: none !important;
     border-bottom-left-radius: 8px !important;
     border-bottom-right-radius: 8px !important;
-    box-shadow: rgba(50, 50, 50, 0.5) 0 4px 10px !important;
+    /*box-shadow: rgba(50, 50, 50, 0.5) 0 4px 10px !important;*/
     transition: box-shadow 0.15s ease-out !important;
 }
 
 .srh_options.srh_flap_collapsed .srh_flap_content {
-    box-shadow: none !important;
-    transition-delay: 0.3s !important;
+    /*box-shadow: none !important;*/
+    transition-delay: 0.2s !important;
 }
 
 .srh_flap_row {
@@ -83,20 +85,20 @@
 
 .srh_flap_tab {
     box-sizing: border-box !important;
-    width: 42px;
+    width: 44px;
     height: 22px;
     min-height: 22px !important;
     margin-right: 16px;
     align-self: flex-end !important;
     position: relative !important;
+    top: -1px !important;
     z-index: 1 !important;
     background-color: #EEE !important;
     border: 1px solid #CCC !important;
     border-top: none !important;
-    border-right: none !important;
     border-bottom-left-radius: 8px !important;
     border-bottom-right-radius: 8px !important;
-    box-shadow: -2px 3px 5px rgba(50, 50, 50, 0.25) !important;
+    /*box-shadow: -2px 3px 5px rgba(50, 50, 50, 0.25) !important;*/
     font-size: 12px !important;
     line-height: 26px !important;
     padding-top: 2px !important;

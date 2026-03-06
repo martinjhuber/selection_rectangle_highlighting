@@ -1,9 +1,9 @@
-/* Selection Rectangle Highlighting v2.1
+/* Selection Rectangle Highlighting v3.0
  * Main JS file
  * Author: Martin Huber (mjh.at)
  */
 
-/** Base64-encoded icon32.png (embedded to avoid extension:// load restrictions in Edge) */
+/** Base64-encoded icon32.png (embedded to avoid extension:// load restrictions) */
 var SRH_ICON32_BASE64 = "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAeUExURQAAAP/4aXh0MZaPAM3uN4fnh6+8GT9sP2BwGQAAALHpVh0AAAAKdFJOU////////////wCyzCzPAAAACXBIWXMAAA7DAAAOwwHHb6hkAAAAmklEQVQ4T72S2w7DIAxDExrY+v8/PKcxLVBNFRraefADdpVLI47qqPuJSEpJFdJqH9AbcwG+DdAFz4Hfe1g5xQbMQn2bObu2gVKKGQT6AjlDkDhLbDCCN74O5gJ0wRXwPp4CdMFVwoyul6ALvgRWTFGPDQY4tJsCxKHGguuaK+1vwXJHUIIu+EOAbwMzgRVN8sxa7QLHBnsV+QD7JRCrXg6vNQAAAABJRU5ErkJggg==";
 
 var selectionRectangle;
@@ -95,6 +95,10 @@ if (!selectionRectangle) {
             canvas.addEventListener('mousemove', e => this.mouseEvent('move', e) );
             canvas.addEventListener('mouseup', e => this.mouseEvent('up', e) );
             canvas.addEventListener('mouseout', e => this.mouseEvent('out', e) );
+            this.canvasDocMove = e => { if (this.isDraw) this.mouseEvent('move', e); };
+            this.canvasDocUp = e => { if (this.isDraw) this.mouseEvent('up', e); };
+            document.addEventListener('mousemove', this.canvasDocMove);
+            document.addEventListener('mouseup', this.canvasDocUp);
             
             document.body.appendChild(canvas);
             this.canvas = canvas;
@@ -151,7 +155,7 @@ if (!selectionRectangle) {
                     this.drawBox(this.startX, this.startY, x, y, 
                         this.rectangleBackgroundColor, this.rectangleBorderColor);
                 }
-            } else if (eventType == 'up' || eventType == 'out') {
+            } else if (eventType == 'up') {
                 if (this.isDraw && this.isPermanentMode()) {
                     let scrollLeft = document.documentElement.scrollLeft;
                     let scrollTop = document.documentElement.scrollTop;
@@ -185,7 +189,7 @@ if (!selectionRectangle) {
                             </div>
                             <div class="srh_flags">
                                 <input type="checkbox" id="srh_permanent" name="permanent"/>
-                                <label id="srh_permanent_mode" for="srh_permanent">Permanent mode</label>
+                                <label id="srh_permanent_mode" for="srh_permanent">Keep</label>
                             </div>
                             <div class="srh_flap_controls">
                                 <div class="srh_control_button srh_control_help" id="srh_help" title="Help">?</div>
@@ -237,13 +241,13 @@ if (!selectionRectangle) {
             document.getElementById('srh_options_heading').src = 'data:image/png;base64,' + SRH_ICON32_BASE64;
 
             // i18n
-            let translateInnerHtml = ["permanent_mode"];
+            let translateInnerHtml = ["srh_permanent_mode"];
             for (let t of translateInnerHtml) {
                 let el = document.getElementById('srh_'+t);
                 if (el) el.innerHTML = chrome.i18n.getMessage(t);
             }
 
-            let translateTitle = ["help", "close", "color_yellow", "color_blue", "color_green", "color_red", "color_white", "color_black"];
+            let translateTitle = ["srh_help", "srh_close", "srh_color_yellow", "srh_color_blue", "srh_color_green", "srh_color_red", "srh_color_white", "srh_color_black"];
             for (let t of translateTitle) {
                 let el = document.getElementById('srh_'+t);
                 if (el) el.setAttribute("title", chrome.i18n.getMessage(t));
@@ -338,7 +342,10 @@ if (!selectionRectangle) {
 
         remove () {
             if (!this.canvas && !this.options) return;
-            
+            if (this.canvasDocMove) document.removeEventListener('mousemove', this.canvasDocMove);
+            if (this.canvasDocUp) document.removeEventListener('mouseup', this.canvasDocUp);
+            this.canvasDocMove = null;
+            this.canvasDocUp = null;
             document.body.removeChild(this.canvas);
             document.body.removeChild(this.options);
 
@@ -388,7 +395,7 @@ if (!selectionRectangle) {
         } else if (e.key === "c") {
             selectionRectangle.removeAllPermanentBoxes();
             e.stopImmediatePropagation();
-        } else if (e.key === "p") {
+        } else if (e.key === "p" || e.key === "k") {
             selectionRectangle.switchPermanentMode(true);
             e.stopImmediatePropagation();
         } else if (e.key === "h") {
