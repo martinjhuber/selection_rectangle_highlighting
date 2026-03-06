@@ -3,6 +3,9 @@
  * Author: Martin Huber (mjh.at)
  */
 
+/** Base64-encoded icon32.png (embedded to avoid extension:// load restrictions in Edge) */
+var SRH_ICON32_BASE64 = "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAeUExURQAAAP/4aXh0MZaPAM3uN4fnh6+8GT9sP2BwGQAAALHpVh0AAAAKdFJOU////////////wCyzCzPAAAACXBIWXMAAA7DAAAOwwHHb6hkAAAAmklEQVQ4T72S2w7DIAxDExrY+v8/PKcxLVBNFRraefADdpVLI47qqPuJSEpJFdJqH9AbcwG+DdAFz4Hfe1g5xQbMQn2bObu2gVKKGQT6AjlDkDhLbDCCN74O5gJ0wRXwPp4CdMFVwoyul6ALvgRWTFGPDQY4tJsCxKHGguuaK+1vwXJHUIIu+EOAbwMzgRVN8sxa7QLHBnsV+QD7JRCrXg6vNQAAAABJRU5ErkJggg==";
+
 var selectionRectangle;
 
 if (!selectionRectangle) {
@@ -47,7 +50,6 @@ if (!selectionRectangle) {
             });
             document.getElementById("srh_color_"+color).className += " srh_active"; 
             this.activeColor = color;
-            this.updateMinimizedOptionsTitle();
         }
 
         setBadge (text, color) {
@@ -134,12 +136,6 @@ if (!selectionRectangle) {
             this.canvas.height = document.documentElement.clientHeight;
 
             this.clearCanvas();
-
-            if (this.options) {     // move options window back to initial position
-                this.options.style.top = "10px";
-                this.options.style.left = "auto";
-                this.options.style.right = "10px";
-            }
         }
 
         mouseEvent (eventType, event) {
@@ -178,24 +174,29 @@ if (!selectionRectangle) {
         }
 
         static optionsHtml = `
-        <div id="srh_maximized">
-            <div id="srh_options_heading" class="srh_h1">Options</div>
-            <div class="srh_colors">
-                <div class="srh_color_button srh_yellow" id="srh_color_yellow"> </div><div class="srh_color_button srh_blue" id="srh_color_blue"></div><div class="srh_color_button srh_green" id="srh_color_green"></div><div class="srh_color_button srh_red" id="srh_color_red"></div><div class="srh_color_button srh_white" id="srh_color_white"></div><div class="srh_color_button srh_black" id="srh_color_black"></div>
+        <div class="srh_flap_shell" id="srh_flap_shell">
+            <div class="srh_flap_slider" id="srh_flap_slider">
+                <div class="srh_flap_content_wrapper" id="srh_flap_content_wrapper">
+                    <div class="srh_flap_content" id="srh_flap_content">
+                        <div class="srh_flap_row">
+                            <img id="srh_options_heading" class="srh_flap_icon" alt="">
+                            <div class="srh_colors">
+                                <div class="srh_color_button srh_yellow" id="srh_color_yellow"> </div><div class="srh_color_button srh_blue" id="srh_color_blue"></div><div class="srh_color_button srh_green" id="srh_color_green"></div><div class="srh_color_button srh_red" id="srh_color_red"></div><div class="srh_color_button srh_white" id="srh_color_white"></div><div class="srh_color_button srh_black" id="srh_color_black"></div>
+                            </div>
+                            <div class="srh_flags">
+                                <input type="checkbox" id="srh_permanent" name="permanent"/>
+                                <label id="srh_permanent_mode" for="srh_permanent">Permanent mode</label>
+                            </div>
+                            <div class="srh_flap_controls">
+                                <div class="srh_control_button srh_control_help" id="srh_help" title="Help">?</div>
+                                <div class="srh_control_button srh_control_close" id="srh_close" title="Close (ESC)">&times;</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="srh_flap_tab" id="srh_flap_tab" title="Expand options">▼</div>
             </div>
-            <div class="srh_flags">
-                <input type="checkbox" id="srh_permanent" name="permanent"/>
-                <label id="srh_permanent_mode" for="srh_permanent">Permanent mode</label> 
-            </div>
-            <div class="srh_control_button srh_control_minmax" id="srh_minimize" title="Minimize">▲</div>
-        </div>
-        <div id="srh_minimized" style="display: none">
-            <div id="srh_options_heading_minimized" class="srh_h1">Options</div>
-            <div class="srh_control_button srh_control_minmax" id="srh_maximize" title="Maximize">▼</div>
-        </div>
-        <div class="srh_control_button srh_control_hide" id="srh_hide" title="Hide (H)">👁</div>
-        <div class="srh_control_button srh_control_help" id="srh_help" title="Help">?</div>
-        <div class="srh_control_button srh_control_close" id="srh_close" title="Close (ESC)">&times;</div>`;
+        </div>`;
 
         static helpHtml = `<div class="srh_modal_content"><span id="srh_modal_close" class="srh_modal_close">&times;</span><p id="srh_modal_text">...</p></div>`;
 
@@ -216,17 +217,8 @@ if (!selectionRectangle) {
             document.getElementById('srh_close').addEventListener("click", 
                 () => this.remove());
 
-            document.getElementById('srh_maximize').addEventListener("click", () => {
-                    document.getElementById("srh_minimized").setAttribute('style', 'display: none');
-                    document.getElementById("srh_maximized").setAttribute('style', 'display: block');
-                });
-            document.getElementById('srh_minimize').addEventListener("click", () => {
-                    document.getElementById("srh_maximized").setAttribute('style', 'display: none');
-                    document.getElementById("srh_minimized").setAttribute('style', 'display: block');
-                });
-
-            document.getElementById('srh_hide').addEventListener('click', 
-                () => this.optionsHideToggle());
+            document.getElementById('srh_flap_tab').addEventListener('click', 
+                () => this.flapToggle());
 
             document.getElementById('srh_permanent').addEventListener('click', 
                 () => this.switchPermanentMode(false));
@@ -242,57 +234,59 @@ if (!selectionRectangle) {
                     document.getElementById('srh_modal_close').addEventListener("click", removeModal);
                 });
 
-            this.options.addEventListener("mousedown", e => this.optionsDrag(e));
-            document.addEventListener("mouseup", e => this.optionsDrop(e));
-            document.addEventListener("mousemove", e => this.optionsMove(e));
-            this.optionsDragData = { isDragged: false, sX: 0, sY: 0 };
+            document.getElementById('srh_options_heading').src = 'data:image/png;base64,' + SRH_ICON32_BASE64;
 
             // i18n
-            let translateInnerHtml = ["options_heading", "permanent_mode"];
+            let translateInnerHtml = ["permanent_mode"];
             for (let t of translateInnerHtml) {
-                document.getElementById('srh_'+t).innerHTML = chrome.i18n.getMessage(t);
+                let el = document.getElementById('srh_'+t);
+                if (el) el.innerHTML = chrome.i18n.getMessage(t);
             }
 
-            let translateTitle = ["minimize", "maximize", "help", "hide", "color_yellow", "color_blue", "color_green", "color_red", "color_white", "color_black"];
+            let translateTitle = ["help", "close", "color_yellow", "color_blue", "color_green", "color_red", "color_white", "color_black"];
             for (let t of translateTitle) {
-                document.getElementById('srh_'+t).setAttribute("title", chrome.i18n.getMessage(t));
+                let el = document.getElementById('srh_'+t);
+                if (el) el.setAttribute("title", chrome.i18n.getMessage(t));
             }
+            this.updateFlapTabTitle();
+
+            let shell = document.getElementById('srh_flap_shell');
+            let contentWrapper = document.getElementById('srh_flap_content_wrapper');
+            let updateFlapHeightVar = () => {
+                if (shell && contentWrapper) shell.style.setProperty('--srh-flap-content-height', contentWrapper.offsetHeight + 'px');
+            };
+            updateFlapHeightVar();
+            window.addEventListener('resize', updateFlapHeightVar);
 
         }
 
-        optionsDrag (e) {
-            this.optionsDragData.isDragged = true;
-            this.optionsDragData.sX = e.clientX;
-            this.optionsDragData.sY = e.clientY;
+        flapToggle () {
+            this.options.classList.toggle("srh_flap_collapsed");
+            this.updateFlapTabTitle();
         }
 
-        optionsMove (e) {
-            if (!this.optionsDragData.isDragged) return;
-
-            let nX = this.optionsDragData.sX - e.clientX;
-            let nY = this.optionsDragData.sY - e.clientY;
-            this.optionsDragData.sX = e.clientX;
-            this.optionsDragData.sY = e.clientY;
-            this.options.style.top = (this.options.offsetTop - nY) + "px";
-            this.options.style.left = (this.options.offsetLeft - nX) + "px";
-            this.options.style.right = "auto";
-            e.preventDefault();     // prevents text being selected
-        }
-
-        optionsDrop () {
-            this.optionsDragData.isDragged = false;
+        updateFlapTabTitle () {
+            let tab = document.getElementById("srh_flap_tab");
+            if (!tab) return;
+            if (this.isFlapCollapsed()) {
+                tab.textContent = "▼";
+                tab.setAttribute("title", chrome.i18n.getMessage("expand_options"));
+            } else {
+                tab.textContent = "▲";
+                tab.setAttribute("title", chrome.i18n.getMessage("collapse_options"));
+            }
         }
 
         optionsHideToggle () {
-            if (this.isOptionsHidden()) {
-                this.options.className = this.options.className.replace(" hidden", "");
-            } else {
-                this.options.className = this.options.className + " hidden";
-            }
+            this.flapToggle();
         }
 
         isOptionsHidden () {
-            return (this.options.className.indexOf("hidden") >= 0);
+            return this.isFlapCollapsed();
+        }
+
+        isFlapCollapsed () {
+            return this.options && this.options.classList.contains("srh_flap_collapsed");
         }
 
         removePermanentBox (x, y) {
@@ -325,22 +319,11 @@ if (!selectionRectangle) {
                 this.removeAllPermanentBoxes();
             }
             this.updateBadge();
-            this.updateMinimizedOptionsTitle();
         }
 
         isPermanentMode () {
             let checkBox = document.getElementById("srh_permanent");
             return checkBox && checkBox.checked;
-        }
-
-        updateMinimizedOptionsTitle () {
-            if (this.isEnabled() && this.activeColor) {
-                let title =  chrome.i18n.getMessage("color_"+this.activeColor);
-                if (this.isPermanentMode()) {
-                    title += " ("+chrome.i18n.getMessage("permanent_mode_short")+")";
-                }
-                document.getElementById("srh_options_heading_minimized").innerHTML = title;
-            }
         }
 
         enable () {

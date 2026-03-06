@@ -11,21 +11,99 @@
 }
 
 .srh_options {
-    box-sizing: content-box !important;
-    min-width: 168px;
+    box-sizing: border-box !important;
     position: fixed;
-    top: 10px;
-    right: 10px;
-    background-color: #EEE !important;
+    top: 0;
+    right: 16px;
     z-index: 2147483645 !important;
-    padding: 8px !important;
-    padding-right: 10px !important;
-    border: 1px solid #CCC !important;
-    border-radius: 8px !important;
-    box-shadow: rgba(50, 50, 50, 0.5) 0 0 10px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
     font-size: 12px !important;
-    cursor: move !important;
     user-select: none !important;
+}
+
+.srh_flap_shell {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    height: 80px;
+    padding: 0 14px !important;
+    box-sizing: border-box !important;
+    transition: height 0.3s ease-out !important;
+}
+
+.srh_options.srh_flap_collapsed .srh_flap_shell {
+    height: 22px !important;
+}
+
+.srh_flap_slider {
+    display: flex !important;
+    flex-direction: column !important;
+    transition: transform 0.3s ease-out !important;
+}
+
+.srh_options.srh_flap_collapsed .srh_flap_slider {
+    transform: translateY(-45px) !important;
+}
+
+.srh_flap_content_wrapper {
+    overflow: visible !important;
+    flex: 0 1 auto !important;
+    min-height: 0 !important;
+    position: relative !important;
+    z-index: 0 !important;
+}
+
+.srh_flap_content {
+    box-sizing: border-box !important;
+    min-width: 420px;
+    background-color: #EEE !important;
+    padding: 8px 10px !important;
+    border: none !important;
+    border-left: 1px solid #CCC !important;
+    border-bottom-left-radius: 8px !important;
+    border-bottom-right-radius: 8px !important;
+    box-shadow: rgba(50, 50, 50, 0.5) 0 4px 10px !important;
+    transition: box-shadow 0.15s ease-out !important;
+}
+
+.srh_options.srh_flap_collapsed .srh_flap_content {
+    box-shadow: none !important;
+    transition-delay: 0.3s !important;
+}
+
+.srh_flap_row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 12px !important;
+}
+
+.srh_flap_tab {
+    box-sizing: border-box !important;
+    width: 42px;
+    height: 22px;
+    min-height: 22px !important;
+    margin-right: 16px;
+    align-self: flex-end !important;
+    position: relative !important;
+    z-index: 1 !important;
+    background-color: #EEE !important;
+    border: 1px solid #CCC !important;
+    border-top: none !important;
+    border-right: none !important;
+    border-bottom-left-radius: 8px !important;
+    border-bottom-right-radius: 8px !important;
+    box-shadow: -2px 3px 5px rgba(50, 50, 50, 0.25) !important;
+    font-size: 12px !important;
+    line-height: 26px !important;
+    padding-top: 2px !important;
+    text-align: center !important;
+    cursor: pointer !important;
+    color: #666 !important;
+    flex-shrink: 0 !important;
 }
 
 .srh_options * {
@@ -43,6 +121,14 @@
     font-size: 12px !important;
 }
 
+.srh_flap_icon {
+    width: 22px !important;
+    height: 22px !important;
+    display: inline-block !important;
+    flex-shrink: 0 !important;
+    margin-bottom: 3px !important;
+}
+
 .srh_color_button {
     box-sizing: content-box !important;
     display: inline-block !important;
@@ -50,12 +136,11 @@
     width: 20px !important;
     height: 20px !important;
     border: 3px #D3D3D3 solid !important;
-    border-radius: 50% !important;
+    border-radius: 6px !important;
     text-align: center !important;
     padding: 0 !important;
     margin: 0 !important;
-    margin-left: 2px !important;
-    margin-top: 5px !important;
+    margin-right: 3px !important;
 }
 
 .srh_yellow { background-color: #FFD942 !important }
@@ -68,7 +153,8 @@
 .srh_active { border-color: #888 !important; }
 
 .srh_flags {
-    margin-top: 5px !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
 }
 
 .srh_flags label {
@@ -102,34 +188,44 @@
     border-color: #888 !important;
 }
 
+.srh_flap_controls {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 4px !important;
+    margin: 0 !important;
+    margin-left: auto !important;
+}
+
 .srh_control_button {
-    font-size: 13px !important;
+    box-sizing: content-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 22px !important;
+    height: 22px !important;
+    border: 2px solid #D3D3D3 !important;
+    border-radius: 4px !important;
+    background-color: #E8E8E8 !important;
+    font-size: 12px !important;
     font-weight: bold !important;
-    line-height: 13px !important;
+    line-height: 1 !important;
     cursor: pointer !important;
-    position: absolute;
-    top: 8px;
+    color: #666 !important;
+    padding: 0 !important;
+}
+
+.srh_control_button:hover {
+    background-color: #DDD !important;
+    border-color: #BBB !important;
 }
 
 .srh_control_help {
-    font-weight: bold !important;
-    right: 22px;
-}
-
-.srh_control_hide {
-    font-weight: normal !important;
-    right: 31px;
-}
-
-.srh_control_minmax {
-    right: 43px;
+    font-size: 12px !important;
 }
 
 .srh_control_close {
-    font-size: 16px !important;
-    line-height: 16px !important;
-    top: 6px;
-    right: 8px;
+    font-size: 14px !important;
 }
 
 .srh_modal {
