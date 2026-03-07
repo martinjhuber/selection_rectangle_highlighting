@@ -20,6 +20,7 @@ if (!selectionRectangle) {
             this.canvas = null;
             this.startX = null, this.startY = null, this.isDraw = false;
             this.permanentSelectionBoxes = [];
+            this.customColorHex = "#CC66FF";
         }
 
         setColor (color) {
@@ -39,6 +40,11 @@ if (!selectionRectangle) {
                 case 'black':
                     this.setRectRGBA(0, 0, 0, 0.2, 0.6);
                     break;
+                case 'custom':
+                    let {r, g, b} = this.getRGBfromHex(this.customColorHex);
+                    this.setRectRGBA(r, g, b, 0.2, 0.6);
+                    this.updateCustomButtonColor(this.customColorHex);
+                    break;
                 default:
                     this.setRectRGBA(255, 255, 0, 0.2, 0.6);
                     color = 'yellow';
@@ -48,8 +54,37 @@ if (!selectionRectangle) {
             Array.from(elems).forEach(elem => {
                 elem.className = elem.className.replace(" srh_active", "");
             });
-            document.getElementById("srh_color_"+color).className += " srh_active"; 
+            let btn = document.getElementById("srh_color_"+color);
+            if (btn) btn.className += " srh_active";
+
             this.activeColor = color;
+        }
+
+        getRGBfromHex (hex) {
+            let r = 0, g = 0, b = 0;
+            hex = hex.replace(/^#/, "");
+            if (hex.length === 6 && /^[0-9A-Fa-f]{6}$/.test(hex)) {
+                r = parseInt(hex.slice(0, 2), 16);
+                g = parseInt(hex.slice(2, 4), 16);
+                b = parseInt(hex.slice(4, 6), 16);
+            }
+            return {r: r, g: g, b: b};
+        }
+
+        luminance (hex) {
+            let {r, g, b} = this.getRGBfromHex(hex);
+            return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 256; 
+        }
+
+        updateCustomButtonColor (hex) {
+            let btn = document.getElementById("srh_color_custom");
+            btn.style.backgroundColor = hex;
+            let icon = btn.querySelector(".srh_custom_icon");
+            if (icon) icon.style.color = this.luminance(hex) < 0.45 ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.55)";
+        }
+
+        openCustomColorPicker () {
+            this.setColor('custom');
         }
 
         setBadge (text, color) {
@@ -185,7 +220,7 @@ if (!selectionRectangle) {
                         <div class="srh_flap_row">
                             <img id="srh_options_heading" class="srh_flap_icon" alt="">
                             <div class="srh_colors">
-                                <div class="srh_color_button srh_yellow" id="srh_color_yellow"> </div><div class="srh_color_button srh_blue" id="srh_color_blue"></div><div class="srh_color_button srh_green" id="srh_color_green"></div><div class="srh_color_button srh_red" id="srh_color_red"></div><div class="srh_color_button srh_white" id="srh_color_white"></div><div class="srh_color_button srh_black" id="srh_color_black"></div>
+                                <div class="srh_color_button srh_yellow" id="srh_color_yellow"> </div><div class="srh_color_button srh_blue" id="srh_color_blue"></div><div class="srh_color_button srh_green" id="srh_color_green"></div><div class="srh_color_button srh_red" id="srh_color_red"></div><div class="srh_color_button srh_white" id="srh_color_white"></div><div class="srh_color_button srh_black" id="srh_color_black"></div><div class="srh_color_button srh_custom" id="srh_color_custom" title="Custom color"><span class="srh_custom_icon" aria-hidden="true">✎</span><input type="color" id="srh_custom_native" class="srh_custom_native_overlay" tabindex="-1"></div>
                             </div>
                             <div class="srh_flags">
                                 <input type="checkbox" id="srh_permanent" name="permanent"/>
@@ -198,7 +233,7 @@ if (!selectionRectangle) {
                         </div>
                     </div>
                 </div>
-                <div class="srh_flap_tab" id="srh_flap_tab" title="Expand options">▼</div>
+                <div class="srh_flap_tab" id="srh_flap_tab" title="Collapse/expand options">▼</div>
             </div>
         </div>`;
 
@@ -213,11 +248,29 @@ if (!selectionRectangle) {
             document.body.appendChild(options);
             this.options = options;
 
+            // Regular color buttons
             let colors = ['yellow', 'blue', 'green', 'red', 'white', 'black'];
             for (let color of colors) {
                 document.getElementById('srh_color_'+color).addEventListener('click', 
                     () => this.setColor(color));
             }
+
+            // Custom color button
+            let customButton = document.getElementById('srh_color_custom');
+            customButton.addEventListener('click', () => this.openCustomColorPicker());
+            let nativeInput = document.getElementById('srh_custom_native');
+            nativeInput.value = this.customColorHex;
+            nativeInput.addEventListener('input', () => {
+                this.customColorHex = nativeInput.value;
+                this.setColor('custom');
+            });
+            nativeInput.addEventListener('change', () => {
+                this.customColorHex = nativeInput.value;
+                this.setColor('custom');
+            });
+            this.updateCustomButtonColor(this.customColorHex);
+
+            // UI elements
             document.getElementById('srh_close').addEventListener("click", 
                 () => this.remove());
 
@@ -247,7 +300,7 @@ if (!selectionRectangle) {
                 if (el) el.innerHTML = chrome.i18n.getMessage(t);
             }
 
-            let translateTitle = ["srh_help", "srh_close", "srh_color_yellow", "srh_color_blue", "srh_color_green", "srh_color_red", "srh_color_white", "srh_color_black"];
+            let translateTitle = ["help", "close", "color_yellow", "color_blue", "color_green", "color_red", "color_white", "color_black", "color_custom"];
             for (let t of translateTitle) {
                 let el = document.getElementById('srh_'+t);
                 if (el) el.setAttribute("title", chrome.i18n.getMessage(t));
@@ -409,7 +462,8 @@ if (!selectionRectangle) {
             "3" : "green",
             "4" : "red",
             "5" : "white",
-            "6" : "black"
+            "6" : "black",
+            "7" : "custom"
         };
 
         for (let key in colorKeys) {
