@@ -26,13 +26,13 @@ if (!selectionRectangle) {
         setColor (color) {
             switch (color) {
                 case 'blue':
-                    this.setRectRGBA(0, 50, 255, 0.2, 0.5);
+                    this.setRectRGBA(0, 100, 255, 0.22, 0.5);
                     break;
                 case 'green':
-                    this.setRectRGBA(0, 255, 0, 0.25, 0.6);
+                    this.setRectRGBA(0, 255, 0, 0.25, 0.65);
                     break;
                 case 'red':
-                    this.setRectRGBA(255, 0, 0, 0.2, 0.6);
+                    this.setRectRGBA(255, 0, 25, 0.22, 0.6);
                     break;
                 case 'white':
                     this.setRectRGBA(255, 255, 255, 0.2, 0.6);
@@ -42,11 +42,11 @@ if (!selectionRectangle) {
                     break;
                 case 'custom':
                     let {r, g, b} = this.getRGBfromHex(this.customColorHex);
-                    this.setRectRGBA(r, g, b, 0.2, 0.6);
+                    this.setRectRGBA(r, g, b, 0.25, 0.65);
                     this.updateCustomButtonColor(this.customColorHex);
                     break;
                 default:
-                    this.setRectRGBA(255, 255, 0, 0.2, 0.6);
+                    this.setRectRGBA(255, 230, 0, 0.2, 0.6);
                     color = 'yellow';
             }
 
