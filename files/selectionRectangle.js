@@ -142,17 +142,27 @@ if (!selectionRectangle) {
 
         clearCanvas () {
             if (!this.canvas) return;
-
             let context = this.canvas.getContext("2d");
             context.clearRect(0, 0, this.canvas.width, this.canvas.height);
             this.drawPermanentSelectionBoxes();
         }
 
+        getViewportScale () {
+            return (window.visualViewport && window.visualViewport.scale) || 1;
+        }
+
         drawPermanentSelectionBoxes () {
             let scrollLeft = document.documentElement.scrollLeft;
-            let scrollTop = document.documentElement.scrollTop;            
+            let scrollTop = document.documentElement.scrollTop;
+            let currentScale = this.getViewportScale();
             for (let box of this.permanentSelectionBoxes) {
-                this.drawBox(box.sX - scrollLeft, box.sY - scrollTop, box.eX - scrollLeft, box.eY - scrollTop, box.bgColor, box.borderColor);
+                let storedScale = box.scale != null ? box.scale : 1;
+                let ratio = currentScale / storedScale;
+                let sX = box.sX * ratio - scrollLeft;
+                let sY = box.sY * ratio - scrollTop;
+                let eX = box.eX * ratio - scrollLeft;
+                let eY = box.eY * ratio - scrollTop;
+                this.drawBox(sX, sY, eX, eY, box.bgColor, box.borderColor);
             }
         }
 
@@ -199,11 +209,12 @@ if (!selectionRectangle) {
                             // interpret this as a click rather than drawing
                             this.removePermanentBox(scrollLeft + x, scrollTop + y);
                     } else {
-                        this.permanentSelectionBoxes.push({ 
-                            sX: scrollLeft + this.startX, sY: scrollTop + this.startY, 
+                        this.permanentSelectionBoxes.push({
+                            sX: scrollLeft + this.startX, sY: scrollTop + this.startY,
                             eX: scrollLeft + x, eY: scrollTop + y,
                             bgColor: this.rectangleBackgroundColor,
-                            borderColor: this.rectangleBorderColor
+                            borderColor: this.rectangleBorderColor,
+                            scale: this.getViewportScale()
                         });
                     }
                 }
@@ -347,13 +358,19 @@ if (!selectionRectangle) {
         }
 
         removePermanentBox (x, y) {
+            let currentScale = this.getViewportScale();
             for (let i = this.permanentSelectionBoxes.length - 1; i >= 0; --i) {
                 let box = this.permanentSelectionBoxes[i];
-
-                let minX = Math.min(box.sX, box.eX);
-                let minY = Math.min(box.sY, box.eY);
-                let maxX = Math.max(box.sX, box.eX);
-                let maxY = Math.max(box.sY, box.eY);
+                let storedScale = box.scale != null ? box.scale : 1;
+                let ratio = currentScale / storedScale;
+                let sX = box.sX * ratio;
+                let sY = box.sY * ratio;
+                let eX = box.eX * ratio;
+                let eY = box.eY * ratio;
+                let minX = Math.min(sX, eX);
+                let minY = Math.min(sY, eY);
+                let maxX = Math.max(sX, eX);
+                let maxY = Math.max(sY, eY);
 
                 if (minX <= x && minY <= y && maxX >= x && maxY >= y) {
                     this.permanentSelectionBoxes.splice(i, 1);
@@ -424,6 +441,10 @@ if (!selectionRectangle) {
 
     window.addEventListener("resize", () => selectionRectangle.canvasResize());
     document.addEventListener("scroll", () => selectionRectangle.clearCanvas());
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", () => selectionRectangle.clearCanvas());
+        window.visualViewport.addEventListener("scroll", () => selectionRectangle.clearCanvas());
+    }
 
     document.body.addEventListener("keypress", (e) => {
         if (selectionRectangle.isEnabled()) {

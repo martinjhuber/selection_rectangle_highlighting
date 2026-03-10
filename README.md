@@ -24,6 +24,14 @@ For more details, please have a look at the help screen of the extension.
 
 ## Change history
 
+### Version 3.0 (March 2026)
+
+* Changed the options window to be a "flap" on the top that can be collapsed and expanded.
+* Added a custom color selector using the built-in browser color picker.
+* Fixed the issue that drawing stops when you move the mouse out of the window.
+* Improved the visibility of the default colors and adjusted transparency levels.
+* Updated help text
+
 ### Version 2.1 (February 2022)
 
 * Preventing key presses for SRH actions to reach the web site when SRH is active (e.g. "c" on Confluence would trigger the "create new page" action)

@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "Selection Rectangle Highlighting",
-    "version": "2.1",
+    "version": "3.0",
     "author": "Martin Huber (mjh.at)",
 
     "default_locale": "en",
