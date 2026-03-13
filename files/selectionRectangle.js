@@ -129,7 +129,6 @@ if (!selectionRectangle) {
             canvas.addEventListener('mousedown', e => this.mouseEvent('down', e) );
             canvas.addEventListener('mousemove', e => this.mouseEvent('move', e) );
             canvas.addEventListener('mouseup', e => this.mouseEvent('up', e) );
-            canvas.addEventListener('mouseout', e => this.mouseEvent('out', e) );
             this.canvasDocMove = e => { if (this.isDraw) this.mouseEvent('move', e); };
             this.canvasDocUp = e => { if (this.isDraw) this.mouseEvent('up', e); };
             document.addEventListener('mousemove', this.canvasDocMove);
@@ -151,17 +150,24 @@ if (!selectionRectangle) {
             return (window.visualViewport && window.visualViewport.scale) || 1;
         }
 
-        drawPermanentSelectionBoxes () {
+
+        getBoxInCurrentScale (box) {
             let scrollLeft = document.documentElement.scrollLeft;
             let scrollTop = document.documentElement.scrollTop;
             let currentScale = this.getViewportScale();
+            let storedScale = box.scale != null ? box.scale : 1;
+            let ratio = currentScale / storedScale;
+            return {
+                sX: box.sX * ratio - scrollLeft,
+                sY: box.sY * ratio - scrollTop,
+                eX: box.eX * ratio - scrollLeft,
+                eY: box.eY * ratio - scrollTop,
+            };
+        }
+
+        drawPermanentSelectionBoxes () {
             for (let box of this.permanentSelectionBoxes) {
-                let storedScale = box.scale != null ? box.scale : 1;
-                let ratio = currentScale / storedScale;
-                let sX = box.sX * ratio - scrollLeft;
-                let sY = box.sY * ratio - scrollTop;
-                let eX = box.eX * ratio - scrollLeft;
-                let eY = box.eY * ratio - scrollTop;
+                let { sX, sY, eX, eY } = this.getBoxInCurrentScale(box);
                 this.drawBox(sX, sY, eX, eY, box.bgColor, box.borderColor);
             }
         }
@@ -318,6 +324,7 @@ if (!selectionRectangle) {
             }
             this.updateFlapTabTitle();
 
+            // Flap and its shell
             let shell = document.getElementById('srh_flap_shell');
             let contentWrapper = document.getElementById('srh_flap_content_wrapper');
             let updateFlapHeightVar = () => {
@@ -357,22 +364,16 @@ if (!selectionRectangle) {
             return this.options && this.options.classList.contains("srh_flap_collapsed");
         }
 
-        removePermanentBox (x, y) {
-            let currentScale = this.getViewportScale();
+        removePermanentBox (docX, docY) {
             for (let i = this.permanentSelectionBoxes.length - 1; i >= 0; --i) {
                 let box = this.permanentSelectionBoxes[i];
-                let storedScale = box.scale != null ? box.scale : 1;
-                let ratio = currentScale / storedScale;
-                let sX = box.sX * ratio;
-                let sY = box.sY * ratio;
-                let eX = box.eX * ratio;
-                let eY = box.eY * ratio;
+                let { sX, sY, eX, eY } = this.getBoxInCurrentScale(box);
                 let minX = Math.min(sX, eX);
                 let minY = Math.min(sY, eY);
                 let maxX = Math.max(sX, eX);
                 let maxY = Math.max(sY, eY);
 
-                if (minX <= x && minY <= y && maxX >= x && maxY >= y) {
+                if (minX <= docX && minY <= docY && maxX >= docX && maxY >= docY) {
                     this.permanentSelectionBoxes.splice(i, 1);
                     break;
                 }
