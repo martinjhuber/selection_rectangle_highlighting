@@ -29,8 +29,9 @@ For more details, please have a look at the help screen of the extension.
 * Changed the options window to be a "flap" on the top that can be collapsed and expanded.
 * Added a custom color selector using the built-in browser color picker.
 * Fixed the issue that drawing stops when you move the mouse out of the window.
+* Color and permanent mode selection is preserved for the current tab and site when the extension is closed and reopened.
 * Improved the visibility of the default colors and adjusted transparency levels.
-* Updated help text
+* Updated help text.
 
 ### Version 2.1 (February 2022)
 

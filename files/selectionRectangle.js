@@ -10,6 +10,46 @@ var selectionRectangle;
 
 if (!selectionRectangle) {
 
+    /** Handles persisting and restoring color and options in sessionStorage (per-tab, no extra permissions). */
+    class SRHColorStorage {
+        static KEY_LAST_COLOR = "srh_last_color";
+        static KEY_LAST_CUSTOM_HEX = "srh_last_custom_hex";
+        static KEY_PERMANENT_MODE = "srh_permanent_mode";
+        static VALID_COLORS = ["yellow", "blue", "green", "red", "white", "black", "custom"];
+
+        save (color, customColorHex) {
+            try {
+                sessionStorage.setItem(SRHColorStorage.KEY_LAST_COLOR, color);
+                if (color === "custom" && customColorHex) {
+                    sessionStorage.setItem(SRHColorStorage.KEY_LAST_CUSTOM_HEX, customColorHex);
+                }
+            } catch (e) {}
+        }
+
+        savePermanentMode (isPermanent) {
+            try {
+                sessionStorage.setItem(SRHColorStorage.KEY_PERMANENT_MODE, isPermanent ? "true" : "false");
+            } catch (e) {}
+        }
+
+        load () {
+            let color = null;
+            let customColorHex = null;
+            let permanentMode = false;
+            try {
+                color = sessionStorage.getItem(SRHColorStorage.KEY_LAST_COLOR);
+                if (SRHColorStorage.VALID_COLORS.indexOf(color) === -1) color = null;
+                let hex = sessionStorage.getItem(SRHColorStorage.KEY_LAST_CUSTOM_HEX);
+                if (hex && /^#?[0-9A-Fa-f]{6}$/.test(hex.replace(/^#/, ""))) {
+                    customColorHex = hex.startsWith("#") ? hex : "#" + hex;
+                }
+                let stored = sessionStorage.getItem(SRHColorStorage.KEY_PERMANENT_MODE);
+                permanentMode = stored === "true";
+            } catch (e) {}
+            return { color: color, customColorHex: customColorHex, permanentMode: permanentMode };
+        }
+    }
+
     class SelectionRectangle {
         
         constructor (canvasElementId, optionsElementId) {
@@ -21,6 +61,7 @@ if (!selectionRectangle) {
             this.startX = null, this.startY = null, this.isDraw = false;
             this.permanentSelectionBoxes = [];
             this.customColorHex = "#CC66FF";
+            this.colorStorage = new SRHColorStorage();
         }
 
         setColor (color) {
@@ -58,6 +99,8 @@ if (!selectionRectangle) {
             if (btn) btn.className += " srh_active";
 
             this.activeColor = color;
+
+            this.colorStorage.save(color, color === "custom" ? this.customColorHex : undefined);
         }
 
         getRGBfromHex (hex) {
@@ -265,10 +308,17 @@ if (!selectionRectangle) {
             document.body.appendChild(options);
             this.options = options;
 
-            // Regular color buttons
+            this.setupColorButtons();
+            this.setupFlapElements();
+            this.applyFlapI18n();
+            this.updateFlapTabTitle();
+            this.setupFlapResize();
+        }
+
+        setupColorButtons () {
             let colors = ['yellow', 'blue', 'green', 'red', 'white', 'black'];
             for (let color of colors) {
-                document.getElementById('srh_color_'+color).addEventListener('click', 
+                document.getElementById('srh_color_'+color).addEventListener('click',
                     () => this.setColor(color));
             }
 
@@ -286,31 +336,33 @@ if (!selectionRectangle) {
                 this.setColor('custom');
             });
             this.updateCustomButtonColor(this.customColorHex);
+        }
 
-            // UI elements
-            document.getElementById('srh_close').addEventListener("click", 
+        setupFlapElements () {
+            document.getElementById('srh_close').addEventListener("click",
                 () => this.remove());
 
-            document.getElementById('srh_flap_tab').addEventListener('click', 
+            document.getElementById('srh_flap_tab').addEventListener('click',
                 () => this.flapToggle());
 
-            document.getElementById('srh_permanent').addEventListener('click', 
+            document.getElementById('srh_permanent').addEventListener('click',
                 () => this.switchPermanentMode(false));
 
             document.getElementById('srh_help').addEventListener('click', () => {
-                    let helpModal = document.createElement("div");
-                    helpModal.id = "srh_modal";
-                    helpModal.setAttribute('class', 'srh_modal');
-                    helpModal.innerHTML = SelectionRectangle.helpHtml;
-                    document.body.appendChild(helpModal);
-                    document.getElementById('srh_modal_text').innerHTML = chrome.i18n.getMessage("help_text");
-                    let removeModal = () => document.body.removeChild(document.getElementById('srh_modal'));
-                    document.getElementById('srh_modal_close').addEventListener("click", removeModal);
-                });
+                let helpModal = document.createElement("div");
+                helpModal.id = "srh_modal";
+                helpModal.setAttribute('class', 'srh_modal');
+                helpModal.innerHTML = SelectionRectangle.helpHtml;
+                document.body.appendChild(helpModal);
+                document.getElementById('srh_modal_text').innerHTML = chrome.i18n.getMessage("help_text");
+                let removeModal = () => document.body.removeChild(document.getElementById('srh_modal'));
+                document.getElementById('srh_modal_close').addEventListener("click", removeModal);
+            });
 
             document.getElementById('srh_options_heading').src = 'data:image/png;base64,' + SRH_ICON32_BASE64;
+        }
 
-            // i18n
+        applyFlapI18n () {
             let translateInnerHtml = ["srh_permanent_mode"];
             for (let t of translateInnerHtml) {
                 let el = document.getElementById('srh_'+t);
@@ -322,9 +374,9 @@ if (!selectionRectangle) {
                 let el = document.getElementById('srh_'+t);
                 if (el) el.setAttribute("title", chrome.i18n.getMessage(t));
             }
-            this.updateFlapTabTitle();
+        }
 
-            // Flap and its shell
+        setupFlapResize () {
             let shell = document.getElementById('srh_flap_shell');
             let contentWrapper = document.getElementById('srh_flap_content_wrapper');
             let updateFlapHeightVar = () => {
@@ -332,7 +384,6 @@ if (!selectionRectangle) {
             };
             updateFlapHeightVar();
             window.addEventListener('resize', updateFlapHeightVar);
-
         }
 
         flapToggle () {
@@ -350,14 +401,6 @@ if (!selectionRectangle) {
                 tab.textContent = "▲";
                 tab.setAttribute("title", chrome.i18n.getMessage("collapse_options"));
             }
-        }
-
-        optionsHideToggle () {
-            this.flapToggle();
-        }
-
-        isOptionsHidden () {
-            return this.isFlapCollapsed();
         }
 
         isFlapCollapsed () {
@@ -393,6 +436,7 @@ if (!selectionRectangle) {
             if (!this.isPermanentMode()) {
                 this.removeAllPermanentBoxes();
             }
+            this.colorStorage.savePermanentMode(this.isPermanentMode());
             this.updateBadge();
         }
 
@@ -402,13 +446,23 @@ if (!selectionRectangle) {
         }
 
         enable () {
+            let stored = this.colorStorage.load();
+            if (stored.customColorHex) {
+                this.customColorHex = stored.customColorHex;
+            }
+
             if (!document.getElementById(this.canvasElementId)) {
                 this.createCanvas();
             }
             if (!document.getElementById(this.optionsElementId)) {
                 this.createOptions();
             }
-            this.setColor("yellow");    // IMPROVEMENT: Take from storage
+            if (stored.permanentMode) {
+                let checkbox = document.getElementById("srh_permanent");
+                if (checkbox) checkbox.checked = true;
+            }
+            this.setColor(stored.color || "yellow");
+            this.updateBadge();
         }
 
         remove () {
@@ -474,7 +528,7 @@ if (!selectionRectangle) {
             selectionRectangle.switchPermanentMode(true);
             e.stopImmediatePropagation();
         } else if (e.key === "h") {
-            selectionRectangle.optionsHideToggle();
+            selectionRectangle.flapToggle();
             e.stopImmediatePropagation();
         }
 
@@ -503,8 +557,8 @@ if (!selectionRectangle) {
 } else {
 
     if (selectionRectangle.isEnabled()) {
-        if (selectionRectangle.isOptionsHidden()) {
-            selectionRectangle.optionsHideToggle();
+        if (selectionRectangle.isFlapCollapsed()) {
+            selectionRectangle.flapToggle();
         } else {
             selectionRectangle.remove();
         }
